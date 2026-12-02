@@ -19,6 +19,8 @@ public class SnowballGame : MonoBehaviour
     int wave, score;
     readonly List<Snowman> snowmen = new List<Snowman>();
     ParticleSystem snow;
+    readonly TouchUI ui = new TouchUI { joystick = true, look = true }
+        .Button("throw", "THROW", .86f, .70f, .12f).Button("crouch", "DUCK", .70f, .86f, .07f);
 
     static readonly Color SNOW = new Color(.97f, .98f, 1f);
 
@@ -85,6 +87,7 @@ public class SnowballGame : MonoBehaviour
         foreach (var b in FindObjectsByType<Snowball>(FindObjectsSortMode.None)) Destroy(b.gameObject);
         cc.enabled = false; cc.transform.position = new Vector3(0, 0, 10); cc.enabled = true;
         yaw = 180; pitch = 0; hp = 100; wave = 0; score = 0; gameOver = false;
+        cc.transform.rotation = Quaternion.Euler(0, yaw, 0); head.localRotation = Quaternion.identity;
         NextWave();
     }
 
@@ -124,34 +127,37 @@ public class SnowballGame : MonoBehaviour
     void Update()
     {
         float dt = Time.deltaTime;
-        bool locked = Cursor.lockState == CursorLockMode.Locked || AutoTest;
-        if (Input.GetMouseButtonDown(0) && !locked)
+        ui.Update();
+        bool touch = TouchUI.Enabled;
+        bool locked = Cursor.lockState == CursorLockMode.Locked || AutoTest || (touch && started);
+        if ((!locked || gameOver) && (Input.GetMouseButtonDown(0) || ui.AnyTap || ui.Down("throw")))
         {
             if (gameOver) Restart();
-            Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; started = true;
+            if (!touch) { Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; }
+            started = true;
             return;
         }
         if (!locked || gameOver) { charging = false; arc.enabled = false; return; }
 
-        yaw += Input.GetAxisRaw("Mouse X") * 2.2f;
-        pitch = Mathf.Clamp(pitch - Input.GetAxisRaw("Mouse Y") * 2.2f, -75, 75);
+        yaw += Input.GetAxisRaw("Mouse X") * 2.2f + ui.Look.x;
+        pitch = Mathf.Clamp(pitch - Input.GetAxisRaw("Mouse Y") * 2.2f - ui.Look.y, -75, 75);
         cc.transform.rotation = Quaternion.Euler(0, yaw, 0);
         head.localRotation = Quaternion.Euler(pitch, 0, 0);
 
-        var move = new Vector3(Input.GetAxisRaw("Horizontal"), 0, Input.GetAxisRaw("Vertical"));
+        var move = new Vector3(Input.GetAxisRaw("Horizontal") + ui.Move.x, 0, Input.GetAxisRaw("Vertical") + ui.Move.y);
         move = cc.transform.TransformDirection(Vector3.ClampMagnitude(move, 1)) * (Input.GetKey(KeyCode.LeftShift) ? 7 : 4.5f);
         cc.Move((move + Vector3.down * 5) * dt);
         // keep inside the arena
         var pos = cc.transform.position; var flat = new Vector2(pos.x, pos.z);
         if (flat.magnitude > 30) { flat = flat.normalized * 30; cc.enabled = false; cc.transform.position = new Vector3(flat.x, pos.y, flat.y); cc.enabled = true; }
 
-        crouch = Mathf.MoveTowards(crouch, Input.GetKey(KeyCode.C) || Input.GetKey(KeyCode.LeftControl) ? 1 : 0, dt * 6);
+        crouch = Mathf.MoveTowards(crouch, Input.GetKey(KeyCode.C) || Input.GetKey(KeyCode.LeftControl) || ui.Held("crouch") ? 1 : 0, dt * 6);
         head.localPosition = new Vector3(0, 1.6f - crouch * .7f, 0);
         cc.height = 1.8f - crouch * .7f; cc.center = new Vector3(0, cc.height / 2, 0);
 
-        if (Input.GetMouseButtonDown(0)) { charging = true; charge = 0; }
+        if (Input.GetMouseButtonDown(0) || ui.Down("throw")) { charging = true; charge = 0; }
         if (charging) charge = Mathf.Min(1, charge + dt * .9f);
-        if (charging && Input.GetMouseButtonUp(0))
+        if (charging && (Input.GetMouseButtonUp(0) || ui.Up("throw")))
         {
             charging = false;
             Snowball.Spawn(ThrowOrigin, ThrowVel, true, cc);
@@ -180,13 +186,14 @@ public class SnowballGame : MonoBehaviour
         if (charging) G.Bar(new Rect(w / 2 - w * .1f, h * .9f, w * .2f, h * .014f), charge, Color.white);
         if (Live) { var old = GUI.color; GUI.color = Color.white; GUI.DrawTexture(new Rect(w / 2 - 3, h / 2 - 3, 6, 6), Texture2D.whiteTexture); GUI.color = old; }
 
-        if ((Cursor.lockState != CursorLockMode.Locked && !AutoTest) || gameOver)
+        if (Live) ui.Draw();
+        if ((Cursor.lockState != CursorLockMode.Locked && !AutoTest && !(TouchUI.Enabled && started)) || gameOver)
         {
             G.Dim(.55f);
-            G.Text(new Rect(0, h * .28f, w, h * .1f), gameOver ? $"Buried in snow!  Score {score}" : "❄ Merry Snowball Showdown", .065f, TextAnchor.MiddleCenter);
-            G.Text(new Rect(0, h * .42f, w, 40), "WASD move · mouse look · HOLD left click to charge, release to throw · C crouch · Shift sprint", .028f, TextAnchor.MiddleCenter);
+            G.Text(new Rect(0, h * .28f, w, h * .1f), gameOver ? $"Buried in snow!  Score {score}" : "MERRY SNOWBALL SHOWDOWN", .065f, TextAnchor.MiddleCenter);
+            G.Text(new Rect(0, h * .42f, w, 40), TouchUI.Enabled ? "Left stick move · drag right side to look · HOLD THROW to charge, release to throw · DUCK" : "WASD move · mouse look · HOLD left click to charge, release to throw · C crouch · Shift sprint", .028f, TextAnchor.MiddleCenter);
             G.Text(new Rect(0, h * .48f, w, 40), "Hit the snowmen before they bury you. Hide behind the snow walls.", .028f, TextAnchor.MiddleCenter);
-            G.Text(new Rect(0, h * .58f, w, 50), gameOver ? "Click to play again" : "Click to play", .04f, TextAnchor.MiddleCenter);
+            G.Text(new Rect(0, h * .58f, w, 50), (TouchUI.Enabled ? "Tap" : "Click") + (gameOver ? " to play again" : " to play"), .04f, TextAnchor.MiddleCenter);
         }
     }
 }
