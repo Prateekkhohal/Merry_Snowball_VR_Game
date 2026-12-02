@@ -1,5 +1,19 @@
 # Merry Snowball VR Game
 
+## ▶ Play in your browser
+**[prateekkhohal.github.io/Merry_Snowball_VR_Game](https://prateekkhohal.github.io/Merry_Snowball_VR_Game/)** (no install, desktop browser)
+
+A desktop web version of the game, rebuilt in **Unity 6** and exported to **WebGL**:
+- **WASD** move, **mouse** look, **Shift** sprint, **C** crouch behind the snow walls
+- **Hold left click** to charge a throw (a trajectory arc shows where it will land), release to throw
+- Snowmen wander, aim with a ballistic solve and lob snowballs back; each wave adds more
+
+How it is built: Rigidbody snowballs under real gravity with collision callbacks, a CharacterController player, Physics linecasts so snowmen hold fire when a wall blocks them, and a procedurally built arena (walls, pines, falling snow). The web project is in [`Unity6-WebGL/`](Unity6-WebGL/) and the WebGL build is served from [`docs/`](docs/). Rebuild with **Build → WebGL** in the editor, or headless:
+```
+Unity -batchmode -quit -projectPath Unity6-WebGL -buildTarget WebGL -executeMethod WebGLBuilder.Build -outDir ../docs
+```
+The original VR project (HTC VIVE Pro, XR Interaction Toolkit) is at the repo root.
+
 Welcome to Merry Snowball, a thrilling VR-based game where players immerse themselves in a winter wonderland and engage in snowball fights! Developed in Unity, this game offers an exciting experience for VR enthusiasts, combining immersive environments with engaging gameplay mechanics.
 
 ## Screenshots
