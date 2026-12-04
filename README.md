@@ -3,16 +3,29 @@
 ## ▶ Play in your browser
 **[prateekkhohal.github.io/Merry_Snowball_VR_Game](https://prateekkhohal.github.io/Merry_Snowball_VR_Game/)** (no install, desktop browser)
 
-A desktop web version of the game, rebuilt in **Unity 6** and exported to **WebGL**:
-- **WASD** move, **mouse** look, **Shift** sprint, **C** crouch behind the snow walls
-- **Hold left click** to charge a throw (a trajectory arc shows where it will land), release to throw
-- Snowmen wander, aim with a ballistic solve and lob snowballs back; each wave adds more
+**Merry Snowball Showdown**: a winter snowball fight in waves against snowmen, built in **Unity 6** and exported to **WebGL**.
 
-How it is built: Rigidbody snowballs under real gravity with collision callbacks, a CharacterController player, Physics linecasts so snowmen hold fire when a wall blocks them, and a procedurally built arena (walls, pines, falling snow). The web project is in [`Unity6-WebGL/`](Unity6-WebGL/) and the WebGL build is served from [`docs/`](docs/). Rebuild with **Build → WebGL** in the editor, or headless:
+**Controls**
+- **Keyboard:** WASD move, Shift sprint, C or Ctrl crouch behind the snow walls, P / Esc pause, M mute
+- **Mouse:** aim, hold left click to charge a throw (the arc shows where it lands), release to throw
+- **Touch:** left stick move, drag the right side to look, hold THROW and release, DUCK, II (pause) and MUTE buttons
+
+**Features**
+- Charge-and-release throws; the arc turns from blue to amber as power builds
+- Three snowman types: lobbers, fast rushers and volleys that fire a three-ball fan
+- Waves with a break in between: walls regrow, bonus points and a best score saved
+- Destructible snow walls with hit points, so cover changes during a fight
+- Cosy winter palette with falling snow and lantern light; Sketchfab models tinted to match
+- Hit-stop, knockback, camera shake, pitched procedural sound and a chord bed
+
+How it is built: pooled Rigidbody snowballs under real gravity, a CharacterController player, Physics linecasts so snowmen hold fire behind walls, a procedurally built arena with pines and falling snow, and models loaded from Resources and recoloured to the palette.
+
+Credits: 3D models from Sketchfab under CC BY / CC0, see [CREDITS.md](Unity6-WebGL/CREDITS.md).
+
+The web project is in [`Unity6-WebGL/`](Unity6-WebGL/), and the WebGL build is served from [`docs/`](docs/). Rebuild with **Build → WebGL** in the editor, or headless:
 ```
 Unity -batchmode -quit -projectPath Unity6-WebGL -buildTarget WebGL -executeMethod WebGLBuilder.Build -outDir ../docs
 ```
-The original VR project (HTC VIVE Pro, XR Interaction Toolkit) is at the repo root.
 
 Welcome to Merry Snowball, a thrilling VR-based game where players immerse themselves in a winter wonderland and engage in snowball fights! Developed in Unity, this game offers an exciting experience for VR enthusiasts, combining immersive environments with engaging gameplay mechanics.
 
